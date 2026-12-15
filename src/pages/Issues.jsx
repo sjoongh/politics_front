@@ -4,6 +4,7 @@ import FilterChips from '../ui/FilterChips';
 import SegmentedSort from '../ui/SegmentedSort';
 import Skeleton from '../ui/Skeleton';
 import ErrorRetry from '../ui/ErrorRetry';
+import { leadSubjects } from '../visuals/subject';
 import IssueRow from '../issue/IssueRow';
 import { useIssuesPage } from '../hooks/useIssuesPage';
 import { useIsDesktop } from '../hooks/useMediaQuery';
@@ -57,6 +58,7 @@ export default function Issues() {
   const linkTo = (issueId) => `/issues/${issueId}${params.toString() ? `?${params}` : ''}`;
 
   if (detailOnly) return <Outlet />;
+  const subjects = !split && !filter && sort === 'rank' ? leadSubjects(page.items) : [];
 
   return (
     <div className={`issues${split ? ' is-split' : ''}`}>
@@ -67,7 +69,7 @@ export default function Issues() {
         </div>
         {page.error && <ErrorRetry message={page.error} onRetry={page.reload} />}
         <div className="issues__list hairline-list">
-          {page.items.map((iss) => <IssueRow key={iss.id} issue={iss} to={linkTo(iss.id)} replace={split} state={split && state?.fromEdition ? state : null} selected={iss.id === id} />)}
+          {page.items.map((iss, i) => <IssueRow key={iss.id} subject={subjects[i]} issue={iss} to={linkTo(iss.id)} replace={split} state={split && state?.fromEdition ? state : null} selected={iss.id === id} />)}
         </div>
         {page.loading && <Skeleton lines={3} rows={page.items.length ? 1 : 4} />}
         {!page.loading && page.hasMore && (

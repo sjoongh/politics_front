@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Search as SearchIcon } from 'lucide-react';
 import IssueRow from '../issue/IssueRow';
+import { PhotoCredit, portraitPath } from '../member/Portrait';
 import MemberRow from '../member/MemberRow';
 import AiSearchResults from '../components/AiSearchResults';
 import SourceBrowser from '../search/SourceBrowser';
@@ -64,6 +65,7 @@ export default function Search() {
           )}
           {memberHits.length > 0 && (
             <section><h2 className="section-title">의원 {memberHits.length}</h2>
+              {memberHits.some(portraitPath) && <PhotoCredit />}
               <div className="hairline-list">{memberHits.map((m) => <MemberRow key={m.id} member={m} />)}</div>
             </section>
           )}

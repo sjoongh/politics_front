@@ -4,6 +4,7 @@ import { ArrowLeft, X } from 'lucide-react';
 import Badge from '../ui/Badge';
 import Skeleton from '../ui/Skeleton';
 import ErrorRetry from '../ui/ErrorRetry';
+import Portrait, { PhotoCredit, portraitPath } from '../member/Portrait';
 import VoteSummary from '../member/VoteSummary';
 import { voteRows } from '../member/memberModel';
 import { useMemberDetail } from '../hooks/useMembers';
@@ -47,10 +48,16 @@ export default function MemberDetail() {
       {!loading && error && <ErrorRetry message={error} onRetry={reload} />}
       {detail && (
         <>
-          <div className="detail__badges"><Badge kind="category" value={detail.party || '무소속'} /></div>
-          <h1 className="detail__title">{detail.name}</h1>
-          {profile && <p className="mdetail__profile">{profile}</p>}
-          {detail.source_url && <div className="mdetail__links"><a href={detail.source_url} target="_blank" rel="noreferrer">공식 프로필</a></div>}
+          <div className="mdetail__identity">
+            <Portrait member={detail} large />
+            <div>
+              <div className="detail__badges"><Badge kind="category" value={detail.party || '무소속'} /></div>
+              <h1 className="detail__title">{detail.name}</h1>
+              {profile && <p className="mdetail__profile">{profile}</p>}
+              {detail.source_url && <div className="mdetail__links"><a href={detail.source_url} target="_blank" rel="noreferrer">공식 프로필</a></div>}
+            </div>
+          </div>
+          {portraitPath(detail) && <PhotoCredit />}
 
           {detail.vote_summary && (
             <section className="detail__section"><h2 className="section-title">최근 표결 {voteTotal}건</h2><VoteSummary summary={detail.vote_summary} /></section>

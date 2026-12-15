@@ -5,6 +5,7 @@ import FilterChips from '../ui/FilterChips';
 import SegmentedSort from '../ui/SegmentedSort';
 import Skeleton from '../ui/Skeleton';
 import ErrorRetry from '../ui/ErrorRetry';
+import { PhotoCredit, portraitPath } from '../member/Portrait';
 import MemberRow from '../member/MemberRow';
 import { filterMembers, partyOptions } from '../member/memberModel';
 import { useMembers } from '../hooks/useMembers';
@@ -59,7 +60,9 @@ export default function Members() {
         {error && <ErrorRetry message={error} onRetry={refresh} />}
         {loading ? <Skeleton lines={2} rows={6} /> : (
           <>
-            <div className="members__count num">{list.length}명</div>
+            <div className="members__count num"><span>{list.length}명</span>
+              {list.some(portraitPath) && <PhotoCredit />}
+            </div>
             <div className="hairline-list">{list.map((m) => <MemberRow key={m.id} member={m} to={linkTo(m.id)} replace={split} selected={m.id === id} />)}</div>
           </>
         )}

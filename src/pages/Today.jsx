@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Skeleton from '../ui/Skeleton';
 import ErrorRetry from '../ui/ErrorRetry';
 import IssueRow from '../issue/IssueRow';
+import { leadSubjects } from '../visuals/subject';
 import TopIssueBlock from '../today/TopIssueBlock';
 import { AssemblyToday, GovernmentToday } from '../today/DaySection';
 import { remainingIssues } from '../hooks/issueShape';
@@ -56,6 +57,7 @@ function Edition({ param }) {
   const go = (d) => navigate(d === today ? '/' : `/today/${d}`);
   const edition = ed.edition;
   const top = (edition && edition.top_issues) || [];
+  const subjects = leadSubjects(top);
   const { remember, open } = useEditionReturn(location.key, ed, feed, isToday);
   const records = edition && (edition.assembly?.votes?.length || edition.assembly?.bills?.length || edition.government?.length);
   const feedItems = isToday ? remainingIssues(feed.items, edition) : ed.otherIssues;
@@ -74,7 +76,7 @@ function Edition({ param }) {
       <div className={records ? 'today__layout has-records' : 'today__layout'}>
         <div className="today__lead">
           {ed.loading && <Skeleton lines={3} rows={2} />}
-          {top.map((snap, i) => <TopIssueBlock key={snap.id} snap={snap} index={i} />)}
+          {top.map((snap, i) => <TopIssueBlock key={snap.id} snap={snap} index={i} subject={subjects[i]} />)}
         </div>
         {!!records && (
           <aside className="today__records" aria-label="국회와 정부 자료" key={date}>
