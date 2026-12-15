@@ -1,6 +1,20 @@
 // 이슈 상세 표시 모델(순수). 백엔드 상세 응답 → 공식 기록·타임라인·입장·보도 분포·발의 의원.
 const LEAN_LABEL = { left: '진보', center: '중도', right: '보수', foreign: '외신', unknown: '미분류' };
 
+export function relatedStatutes(detail) {
+  return (detail?.related_statutes || []).filter((s) =>
+    s?.label && s.url?.startsWith('https://www.law.go.kr/LSW/lsLinkProc.do?'));
+}
+
+export function detailSections(records, stance, timeline, press) {
+  return [
+    { id: 'records', label: '공식 기록', count: records.length },
+    { id: 'stance', label: '입장', count: stance.length },
+    { id: 'timeline', label: '타임라인', count: timeline.length },
+    { id: 'press', label: '보도', count: press?.total || 0 },
+  ].filter((tab) => tab.count > 0);
+}
+
 function panels(detail) {
   const p = (detail && detail.source_panels) || {};
   return { votes: p.assembly_vote || [], bills: p.assembly_bill || [], gov: p.government || [] };

@@ -25,6 +25,12 @@ export function shownSummary(issue) {
   return norm(s) === norm(issue.title) ? null : s;
 }
 
+/** 오늘판에서 이미 다룬 이슈와 같은 판에서 제외한 중복 항목만 거른다. */
+export function remainingIssues(items, edition) {
+  const seen = new Set([...(edition?.top_issues || []).map((t) => t.id), ...(edition?.duplicate_issue_ids || [])]);
+  return items.filter((item) => !seen.has(item.id));
+}
+
 export function counts(issue) {
   const c = issue && issue.digest && issue.digest.counts;
   if (!c) return null;

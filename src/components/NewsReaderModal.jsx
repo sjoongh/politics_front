@@ -1,5 +1,5 @@
 import './legacy.css';
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { ExternalLink, Share2, X } from 'lucide-react';
 import { relatedNews } from '../utils/relatedNews';
@@ -9,19 +9,42 @@ import { trackShare, trackOpenOriginal, trackSelectContent } from '../analytics'
 export default function NewsReaderModal({ article, pool = [], onClose }) {
   const [current, setCurrent] = useState(article);
   const panelRef = useRef(null);
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
 
   useEffect(() => { setCurrent(article); }, [article]);
   useEffect(() => { if (current?.id) trackSelectContent('news', current.id); }, [current?.id]);
 
-  // 관련 기사 클릭으로 내용이 바뀌면 스크롤 상단으로
-  useEffect(() => { if (panelRef.current) panelRef.current.scrollTop = 0; }, [current]);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+    const trigger = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      document.body.style.overflow = overflow;
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    };
+  }, []);
 
-  // Esc 닫기
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useLayoutEffect(() => {
+    if (!panelRef.current) return;
+    panelRef.current.scrollTop = 0;
+    closeRef.current.focus({ preventScroll: true });
+  }, [current]);
+
+  const keepFocus = (e) => {
+    if (e.key !== 'Tab') return;
+    const buttons = panelRef.current.querySelectorAll('button:enabled');
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    if ((e.shiftKey && e.target === first) || (!e.shiftKey && e.target === last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  };
 
   const related = useMemo(() => relatedNews(current, pool, 3), [current, pool]);
 
@@ -51,20 +74,24 @@ export default function NewsReaderModal({ article, pool = [], onClose }) {
   };
 
   return (
-    <div className="bk-modal" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div
-        className="bk-modal__panel reader"
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label="언론사 보도"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button className="bk-modal__close" onClick={onClose} aria-label="닫기"><X size={18} /></button>
+    <dialog ref={dialogRef} className="bk-modal" aria-modal="true" aria-labelledby="reader-title"
+      onKeyDown={keepFocus} onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="bk-modal__panel reader" ref={panelRef}>
+        <button ref={closeRef} className="bk-modal__close" onClick={onClose} aria-label="닫기"><X size={18} /></button>
 
-        <h2 className="reader__title">{current.title}</h2>
+        <h2 id="reader-title" className="reader__title">{current.title}</h2>
         <div className="reader__meta">
           <span className="bk-card__src">{current.source}</span>
+        </div>
+
+        <div className="reader__actions">
+          <button className="btn btn--primary reader__action-main" onClick={openOriginal} disabled={!/^https?:\/\//i.test(current.source_url)}>
+            원문 보기 <ExternalLink size={15} />
+          </button>
+          <button className="btn btn--outline reader__action-share" onClick={share} aria-label="공유">
+            <Share2 size={16} />
+          </button>
         </div>
 
         {related.length > 0 && (
@@ -80,16 +107,7 @@ export default function NewsReaderModal({ article, pool = [], onClose }) {
             ))}
           </div>
         )}
-
-        <div className="reader__actions">
-          <button className="btn btn--primary reader__action-main" onClick={openOriginal} disabled={!current.source_url}>
-            원문 보기 <ExternalLink size={15} />
-          </button>
-          <button className="btn btn--outline reader__action-share" onClick={share} aria-label="공유">
-            <Share2 size={16} />
-          </button>
-        </div>
       </div>
-    </div>
+    </dialog>
   );
 }

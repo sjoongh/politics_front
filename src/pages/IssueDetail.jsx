@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { ArrowLeft, Share2, X } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Share2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Badge from '../ui/Badge';
 import AnchorTabs from '../ui/AnchorTabs';
@@ -11,7 +11,7 @@ import StanceTable from '../issue/StanceTable';
 import Timeline from '../issue/Timeline';
 import PressSection from '../issue/PressSection';
 import ProposerChips from '../issue/ProposerChips';
-import { officialRecords, timelineItems, stanceRows, pressModel, proposerChips } from '../issue/detailModel';
+import { officialRecords, timelineItems, stanceRows, pressModel, proposerChips, relatedStatutes, detailSections } from '../issue/detailModel';
 import { shownSummary } from '../hooks/issueShape';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useIssueDetail } from '../hooks/useIssueDetail';
@@ -31,7 +31,8 @@ export default function IssueDetail() {
   const { detail, loading, error, reload } = useIssueDetail(id);
   const { members } = useMembers();
   const { openArticle } = useReader();
-  const [active, setActive] = useState('records');
+  const [active, setActive] = useState(null);
+  useEffect(() => { setActive(null); }, [id]);
 
   // 병합된 이슈면 응답 id로 URL 교체
   useEffect(() => {
@@ -62,12 +63,9 @@ export default function IssueDetail() {
     if (el) el.scrollIntoView({ block: 'start' });
   };
 
-  const tabs = [
-    { id: 'records', label: '공식 기록', count: records.length },
-    { id: 'stance', label: '입장', count: stance.length },
-    { id: 'timeline', label: '타임라인', count: timeline.length },
-    { id: 'press', label: '보도', count: press ? press.total : 0 },
-  ];
+  const statutes = relatedStatutes(detail);
+  const tabs = detailSections(records, stance, timeline, press);
+  const selected = tabs.find((tab) => tab.id === active) || tabs[0];
 
   return (
     <article className="detail">
@@ -98,12 +96,25 @@ export default function IssueDetail() {
             </>
           )}
 
-          <section id="sec-records" className="detail__section">
-            <h2 className="section-title">공식 기록</h2>
-            {detail.report && !records.length
-              ? <div className="rec--empty">연결된 법안·표결·정부 발표 없음</div>
-              : <OfficialRecordList records={records} />}
-          </section>
+          {statutes.length > 0 && (
+            <div className="detail__laws">
+              <h2>관련 법령</h2>
+              {statutes.map(({ url, label }) => (
+                <a key={url} href={url} target="_blank" rel="noreferrer">
+                  {label} <ExternalLink size={14} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          )}
+
+          {tabs.length > 1 && <AnchorTabs tabs={tabs} active={selected.id} onSelect={jump} />}
+
+          {records.length > 0 && (
+            <section id="sec-records" className="detail__section">
+              <h2 className="section-title">공식 기록</h2>
+              <OfficialRecordList records={records} />
+            </section>
+          )}
 
           {stance.length > 0 && (
             <section id="sec-stance" className="detail__section">
@@ -111,8 +122,6 @@ export default function IssueDetail() {
               <StanceTable rows={stance} shownVoteTitles={records.filter((r) => r.kind === 'vote').map((r) => r.title)} />
             </section>
           )}
-
-          <AnchorTabs tabs={tabs} active={active} onSelect={jump} />
 
           {timeline.length > 0 && (
             <section id="sec-timeline" className="detail__section">
