@@ -10,7 +10,7 @@ export function matchIssues(issues, q, max = 10) {
   const term = normalizeQuery(q);
   if (!term) return [];
   return (issues || []).filter((i) => {
-    const hay = [i.title, shownSummary(i), i.law_name, ...(i.keywords || [])].filter(Boolean).join(' ');
+    const hay = [i.title, i.display_title, shownSummary(i), i.law_name, ...(i.keywords || [])].filter(Boolean).join(' ');
     return hay.includes(term);
   }).slice(0, max);
 }

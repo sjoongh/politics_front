@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ArrowLeft, ExternalLink, Share2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { issueHeading, collectionTime } from '../issue/format';
 import Badge from '../ui/Badge';
 import AnchorTabs from '../ui/AnchorTabs';
 import Skeleton from '../ui/Skeleton';
@@ -27,17 +28,20 @@ export default function IssueDetail() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const fromEdition = state?.fromEdition === true;
   const desktop = useIsDesktop();
   const { detail, loading, error, reload } = useIssueDetail(id);
   const { members } = useMembers();
   const { openArticle } = useReader();
   const [active, setActive] = useState(null);
   useEffect(() => { setActive(null); }, [id]);
+  useLayoutEffect(() => { if (fromEdition) window.scrollTo(0, 0); }, [id, fromEdition]);
 
   // 병합된 이슈면 응답 id로 URL 교체
   useEffect(() => {
-    if (detail && detail.id && detail.id !== id) navigate(`/issues/${detail.id}`, { replace: true });
-  }, [detail, id, navigate]);
+    if (detail && detail.id && detail.id !== id) navigate(`/issues/${detail.id}`, { replace: true, state });
+  }, [detail, id, navigate, state]);
   useEffect(() => { if (detail && detail.id) trackSelectContent('issue', detail.id); }, [detail]);
 
   const records = useMemo(() => (detail ? officialRecords(detail) : []), [detail]);
@@ -47,11 +51,12 @@ export default function IssueDetail() {
   const chips = useMemo(() => (detail ? proposerChips(detail, members) : []), [detail, members]);
 
   const summary = detail ? shownSummary(detail) : null;
-  useDocumentTitle(detail ? (detail.type === 'bill' && detail.law_name ? detail.law_name : detail.title) : null);
-  const close = () => goBackToList(navigate, `/issues${params.toString() ? `?${params}` : ''}`, desktop);
+  const heading = detail ? issueHeading(detail) : '';
+  useDocumentTitle(heading || null);
+  const close = () => goBackToList(navigate, `/issues${params.toString() ? `?${params}` : ''}`, desktop && !fromEdition);
   const share = async () => {
     const url = issueShareUrl(detail.id);
-    const data = { title: `브리핑 코리아 · ${detail.title}`, text: detail.title, url };
+    const data = { title: `브리핑 코리아 · ${heading}`, text: heading, url };
     try {
       if (navigator.share) { await navigator.share(data); trackShare('issue', detail.id, 'native'); }
       else if (navigator.clipboard) { await navigator.clipboard.writeText(url); toast.success('링크를 복사했어요'); trackShare('issue', detail.id, 'clipboard'); }
@@ -70,8 +75,8 @@ export default function IssueDetail() {
   return (
     <article className="detail">
       <div className="detail__top">
-        <button type="button" className="detail__back" onClick={close} aria-label={desktop ? '닫기' : '이슈 목록으로'}>
-          {desktop ? <X size={18} /> : <ArrowLeft size={18} />}{desktop ? '' : '이슈'}
+        <button type="button" className="detail__back" onClick={close} aria-label={fromEdition ? '날짜별 브리핑으로 돌아가기' : desktop ? '닫기' : '이슈 목록으로'}>
+          {desktop ? <X size={18} /> : <ArrowLeft size={18} />}{desktop ? '' : fromEdition ? '뒤로' : '이슈'}
         </button>
         {detail && <button type="button" className="detail__action" onClick={share}><Share2 size={16} /> 공유</button>}
       </div>
@@ -80,7 +85,10 @@ export default function IssueDetail() {
       {detail && (
         <>
           <div className="detail__badges"><Badge kind="status" value={detail.status} /><Badge kind="category" value={detail.category} /></div>
-          <h1 className="detail__title">{detail.type === 'bill' && detail.law_name ? detail.law_name : detail.title}</h1>
+          <h1 className="detail__title">{heading}</h1>
+          {detail.display_title && detail.title?.startsWith('‘') && (
+            <p className="detail__note">보도 표현 {detail.title.replace(/’ 논란$/, '’')}</p>
+          )}
           {detail.report ? (
             <section className="detail__section">
               <p className="detail__note">브리핑코리아 AI 기사 · {detail.report.reviewed_on} 검수 · {detail.report.revision}판</p>
@@ -132,8 +140,9 @@ export default function IssueDetail() {
 
           {press && press.total > 0 && (
             <section id="sec-press" className="detail__section">
-              <h2 className="section-title">수집된 보도 분포</h2>
-              <PressSection issueId={detail.id} model={press} articles={detail.articles || []} articlesCursor={detail.articles_cursor}
+              <h2 className="section-title">수집된 보도 분포 · {press.total}건</h2>
+              {collectionTime(detail.media_at) && <p className="detail__note num">최근 수집 {collectionTime(detail.media_at)}</p>}
+              <PressSection key={detail.id} issueId={detail.id} model={press} articles={detail.articles || []} articlesCursor={detail.articles_cursor}
                 onOpenArticle={(a, pool) => openArticle(a, pool)} />
             </section>
           )}

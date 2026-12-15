@@ -10,7 +10,7 @@
 .topbar__tab.is-active { color: var(--text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--action); border-radius: 0; }
 .topbar__search { display: none; align-items: center; gap: var(--sp-2); margin-left: auto; height: 36px; padding: 0 var(--sp-3); border: 1px solid var(--hairline-strong); border-radius: var(--r-panel); color: var(--text-3); width: 240px; }
 .topbar__search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--fs-14); }
-.topbar__search input:focus { outline: none; }
+.topbar__search:focus-within { outline: 2px solid var(--action); outline-offset: 2px; }
 .topbar__actions { display: flex; flex: 0 0 auto; align-items: center; gap: 0; margin-left: auto; }
 .topbar__icon { display: inline-flex; align-items: center; justify-content: center; width: var(--touch); height: var(--touch); color: var(--text); border-radius: var(--r-panel); }
 .topbar__icon:hover { background: var(--surface-2); }
@@ -26,7 +26,7 @@
   .frame { background: var(--canvas); }
   .topbar__nav { display: flex; }
   .topbar__search { display: flex; }
-  .topbar__actions { margin-left: 0; }
+  .topbar__search + .topbar__actions { margin-left: 0; }
   .topbar__brand { flex: 0 0 auto; }
   .bottomtabs { display: none; }
   .frame__main { padding: 0 var(--sp-5) var(--sp-6); }

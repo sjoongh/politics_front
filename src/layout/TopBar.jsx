@@ -24,10 +24,10 @@ export default function TopBar({ tabs, active }) {
             </NavLink>
           ))}
         </nav>
-        <form className="topbar__search" role="search" onSubmit={submit}>
+        {active !== 'search' && <form className="topbar__search" role="search" onSubmit={submit}>
           <Search size={16} aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="검색" aria-label="검색" />
-        </form>
+          <input type="search" name="q" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder="검색…" aria-label="검색" />
+        </form>}
         <div className="topbar__actions">
           <ThemeToggle />
           <Link to="/me" className="topbar__icon" aria-label="내 정보"><User size={20} /></Link>

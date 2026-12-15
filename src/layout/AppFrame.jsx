@@ -36,7 +36,7 @@ export default function AppFrame() {
   useBackHandler({ modalOpen: !!reader.article, closeModal: closeArticle });
 
   const active = activeTabFor(location.pathname);
-  const wide = /^\/(issues|members)\/[^/]+$/.test(location.pathname);   // 데스크톱 분할 화면은 넓게
+  const wide = active === 'today' || /^\/(issues|members)\/[^/]+$/.test(location.pathname);   // 데스크톱 분할 화면은 넓게
   return (
     <ReaderContext.Provider value={readerValue}>
       <div className="frame">

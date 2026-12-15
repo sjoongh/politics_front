@@ -49,3 +49,10 @@
 .vote-row__link::after, .src-row__meta a::after, .day-row__link::after, .mdetail__links a::after {
   content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: var(--touch); transform: translateY(-50%);
 }
+
+.filter-strip { display: flex; align-items: center; min-width: 0; }
+.filter-strip .chips { min-width: 0; flex: 1; overscroll-behavior-x: contain; }
+.filter-strip__arrow { display: grid; place-items: center; width: var(--touch); height: var(--touch); flex: none; color: var(--text); }
+.filter-strip__arrow:disabled { color: var(--hairline-strong); cursor: default; }
+.filter-strip .chip:focus-visible { outline-offset: -4px; }
+.filter-strip .chip.is-active:focus-visible { outline-color: var(--on-action); }

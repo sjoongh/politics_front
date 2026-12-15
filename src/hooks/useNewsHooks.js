@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { trackSearch } from '../analytics';
 import { getAllNews, aiSearchNews, getForYou } from './useNews';
 
@@ -30,31 +30,30 @@ export const useForYou = (enabled) => {
 };
 
 // AI 자연어 검색 훅
-export const useAiSearch = () => {
-  const [result, setResult] = useState(null); // {query, mode, ai, parsed, items, count}
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const run = useCallback(async (query) => {
-    if (!query.trim()) return;
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await aiSearchNews(query);
-      setResult(data);
-      // 검색어 원문은 보내지 않음(PII) — 모드/길이/결과수만
-      trackSearch({ mode: data?.mode, queryLength: query.trim().length, resultCount: data?.count ?? data?.items?.length ?? 0 });
-    } catch (err) {
-      setError(err.message || 'AI 검색 실패');
-      setResult(null);
-    } finally {
-      setLoading(false);
+export const useAiSearch = (query) => {
+  const [state, setState] = useState(null);
+  const [retry, setRetry] = useState(0);
+  const current = useRef(null);
+  useEffect(() => {
+    if (!query) {
+      setState(null);
+      return undefined;
     }
-  }, []);
-
-  const clear = useCallback(() => { setResult(null); setError(null); }, []);
-
-  return { result, loading, error, run, clear };
+    const controller = new AbortController();
+    current.current = controller;
+    setState({ query, loading: true });
+    aiSearchNews(query, { signal: controller.signal }).then((data) => {
+      if (controller.signal.aborted || current.current !== controller) return;
+      if (!Array.isArray(data?.items)) { setState({ query, error: true }); return; }
+      setState({ query, result: data });
+      trackSearch({ mode: data.mode, queryLength: query.length, resultCount: data.count ?? data.items?.length ?? 0 });
+    }, () => {
+      if (!controller.signal.aborted && current.current === controller) setState({ query, error: true });
+    });
+    return () => controller.abort();
+  }, [query, retry]);
+  // 렌더부터 새 요청이 시작될 때까지 이전 검색의 응답을 숨긴다.
+  return { ...(state?.query === query ? state : { loading: !!query }), reload: () => setRetry((n) => n + 1) };
 };
 
 // 뉴스 전체 데이터 대시보드용

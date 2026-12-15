@@ -28,10 +28,10 @@ export async function searchNews(query, category = '') {
 }
 
 // AI 자연어 검색 (질의 구조화 + 제목 검색). 키 없으면 백엔드가 폴백.
-export async function aiSearchNews(query, { limit = 20 } = {}) {
+export async function aiSearchNews(query, { limit = 20, signal } = {}) {
   try {
     const res = await api.get('/api/news/search/ai', {
-      params: { q: query, limit },
+      params: { q: query, limit }, signal,
     });
     return res.data.data; // {query, mode, ai, parsed, items, count}
   } catch (err) {
