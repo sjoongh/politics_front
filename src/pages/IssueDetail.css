@@ -4,4 +4,8 @@
 .detail__title { font-size: var(--fs-24); font-weight: 800; letter-spacing: -.3px; line-height: var(--lh-title); margin-top: var(--sp-2); }
 .detail__summary { font-size: var(--fs-15); color: var(--text-2); margin-top: var(--sp-2); }
 .detail__note { font-size: var(--fs-12); color: var(--text-3); margin-top: var(--sp-2); }
+.detail__laws { display: flex; flex-wrap: wrap; column-gap: var(--sp-4); align-items: center; margin-top: var(--sp-3); padding: var(--sp-1) 0; border-block: 1px solid var(--hairline); }
+.detail__laws h2 { font-size: var(--fs-13); color: var(--text-2); }
+.detail__laws a { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--touch); font-size: var(--fs-14); font-weight: 600; color: var(--text); }
+.detail__laws a:hover { text-decoration: underline; }
 .detail__section { scroll-margin-top: 104px; }

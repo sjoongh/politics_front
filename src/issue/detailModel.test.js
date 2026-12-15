@@ -1,4 +1,4 @@
-import { officialRecords, timelineItems, pressModel, stanceRows, proposerChips } from './detailModel';
+import { officialRecords, timelineItems, pressModel, stanceRows, proposerChips, detailSections, relatedStatutes } from './detailModel';
 
 const D = {
   events: [],
@@ -28,4 +28,16 @@ test('상세 입장표에서 과거 보도 인용을 제외한다', () => expect
 test('proposer chips match member names, max 8', () => {
   const members = [{ id: 'm1', name: '김의원' }, { id: 'm2', name: '이의원' }];
   expect(proposerChips(D, members)).toEqual([{ id: 'm1', name: '김의원' }]);
+});
+
+test('보도만 있는 경우 빈 섹션을 내비게이션에 포함하지 않는다', () => {
+  expect(detailSections([], [], [], { total: 3 })).toEqual([{ id: 'press', label: '보도', count: 3 }]);
+  expect(detailSections([], [], [], null)).toEqual([]);
+  expect(detailSections([], [{}], [], { total: 2 }).map((t) => t.id)).toEqual(['stance', 'press']);
+});
+test('법제처 조문만 연결하고 공식 기록에 합산하지 않는다', () => {
+  const valid = { label: '국회법 제130조', url: 'https://www.law.go.kr/LSW/lsLinkProc.do?joNo=013000' };
+  const detail = { related_statutes: [valid, { label: '외부', url: 'https://www.law.go.kr.other.com/' }, null] };
+  expect(relatedStatutes(detail)).toEqual([valid]);
+  expect(officialRecords(detail)).toEqual([]);
 });

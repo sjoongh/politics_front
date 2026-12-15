@@ -1,4 +1,4 @@
-import { normalizeIssue, counts, hasOfficial, officialStance, voteLabel, normalizePage, shownSummary } from './issueShape';
+import { remainingIssues, normalizeIssue, counts, hasOfficial, officialStance, voteLabel, normalizePage, shownSummary } from './issueShape';
 
 test('no digest is null', () => {
   const i = normalizeIssue({ id: 'a', title: 't' });
@@ -44,4 +44,11 @@ test('구 스냅샷의 자동 보도 요약을 숨기고 검수된 기사 제목
   expect(shownSummary({ id: 'issue_bill_a', summary_basis: 'bill', summary: '표결 기록' })).toBe('표결 기록');
   expect(shownSummary({ issue_type: 'news', summary: old.summary })).toBeNull();
   expect(shownSummary({ ...old, has_report: true, summary: '인사청문회 기한과 절차' })).toBe('인사청문회 기한과 절차');
+});
+
+test('오늘판 대표와 중복 이슈가 더 보기 피드에 다시 나타나지 않는다', () => {
+  const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  expect(remainingIssues(items, { top_issues: [items[0]], duplicate_issue_ids: ['b'] })).toEqual([items[2]]);
+  expect(remainingIssues(items, { top_issues: [items[0]] })).toEqual(items.slice(1));
+  expect(remainingIssues(items, null)).toEqual(items);
 });

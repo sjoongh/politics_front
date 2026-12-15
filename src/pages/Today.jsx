@@ -6,6 +6,7 @@ import ErrorRetry from '../ui/ErrorRetry';
 import IssueRow from '../issue/IssueRow';
 import TopIssueBlock from '../today/TopIssueBlock';
 import { AssemblyToday, GovernmentToday } from '../today/DaySection';
+import { remainingIssues } from '../hooks/issueShape';
 import { useToday } from '../hooks/useToday';
 import { useIssuesPage } from '../hooks/useIssuesPage';
 import { useReader } from '../layout/AppFrame';
@@ -50,8 +51,7 @@ export default function Today() {
   const go = (d) => navigate(d === today ? '/' : `/today/${d}`);
   const edition = ed.edition;
   const top = (edition && edition.top_issues) || [];
-  const topIds = new Set(top.map((t) => t.id));
-  const feedItems = isToday ? feed.items.filter((i) => !topIds.has(i.id)) : ed.otherIssues;
+  const feedItems = isToday ? remainingIssues(feed.items, edition) : ed.otherIssues;
 
   return (
     <div className="today">
