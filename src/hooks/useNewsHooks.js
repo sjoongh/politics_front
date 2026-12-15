@@ -31,9 +31,8 @@ export const useForYou = (enabled) => {
 
 // AI 자연어 검색 훅
 export const useAiSearch = () => {
-  const [result, setResult] = useState(null); // {query, mode, ai, parsed, items, count, briefing}
+  const [result, setResult] = useState(null); // {query, mode, ai, parsed, items, count}
   const [loading, setLoading] = useState(false);
-  const [briefingLoading, setBriefingLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const run = useCallback(async (query) => {
@@ -41,7 +40,7 @@ export const useAiSearch = () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await aiSearchNews(query, { includeBriefing: false });
+      const data = await aiSearchNews(query);
       setResult(data);
       // 검색어 원문은 보내지 않음(PII) — 모드/길이/결과수만
       trackSearch({ mode: data?.mode, queryLength: query.trim().length, resultCount: data?.count ?? data?.items?.length ?? 0 });
@@ -53,23 +52,9 @@ export const useAiSearch = () => {
     }
   }, []);
 
-  // 브리핑 별도 생성(비용/지연 제어 — 사용자가 명시적으로 요청)
-  const runBriefing = useCallback(async (query) => {
-    if (!query?.trim()) return;
-    try {
-      setBriefingLoading(true);
-      const data = await aiSearchNews(query, { includeBriefing: true });
-      setResult(data);
-    } catch (err) {
-      setError(err.message || 'AI 브리핑 실패');
-    } finally {
-      setBriefingLoading(false);
-    }
-  }, []);
-
   const clear = useCallback(() => { setResult(null); setError(null); }, []);
 
-  return { result, loading, briefingLoading, error, run, runBriefing, clear };
+  return { result, loading, error, run, clear };
 };
 
 // 뉴스 전체 데이터 대시보드용

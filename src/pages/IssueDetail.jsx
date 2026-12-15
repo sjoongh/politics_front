@@ -83,12 +83,26 @@ export default function IssueDetail() {
         <>
           <div className="detail__badges"><Badge kind="status" value={detail.status} /><Badge kind="category" value={detail.category} /></div>
           <h1 className="detail__title">{detail.type === 'bill' && detail.law_name ? detail.law_name : detail.title}</h1>
-          {summary && <p className="detail__summary">{summary}</p>}
-          {/* allow-ui-rule */}{detail.auto_generated && detail.type === 'news' && <p className="detail__note">여러 보도를 묶어 자동 생성한 이슈입니다. 요약·분류에 오류가 있을 수 있습니다.</p>}
+          {detail.report ? (
+            <section className="detail__section">
+              <p className="detail__note">브리핑코리아 AI 기사 · {detail.report.reviewed_on} 검수 · {detail.report.revision}판</p>
+              <h2 className="section-title">{detail.report.headline}</h2>
+              {detail.report.paragraphs.map(({ text }, i) => (
+                <p className="detail__summary" key={i}>{text}</p>
+              ))}
+            </section>
+          ) : (
+            <>
+              {summary && <p className="detail__summary">{summary}</p>}
+              {/* allow-ui-rule */}{detail.auto_generated && detail.type === 'news' && <p className="detail__note">보도 제목을 자동 분류해 관련 없는 기사가 포함될 수 있습니다.</p>}
+            </>
+          )}
 
           <section id="sec-records" className="detail__section">
             <h2 className="section-title">공식 기록</h2>
-            <OfficialRecordList records={records} />
+            {detail.report && !records.length
+              ? <div className="rec--empty">연결된 법안·표결·정부 발표 없음</div>
+              : <OfficialRecordList records={records} />}
           </section>
 
           {stance.length > 0 && (

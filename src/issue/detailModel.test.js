@@ -24,7 +24,7 @@ test('press model folds official and words blindspot', () => {
   expect(p.blindspotText).toBe('수집된 보도 중 보수 성향 매체 없음');
 });
 test('press model without perspectives', () => expect(pressModel({}).total).toBe(0));
-test('stance rows include press in detail', () => expect(stanceRows(D)).toHaveLength(2));
+test('상세 입장표에서 과거 보도 인용을 제외한다', () => expect(stanceRows(D)).toEqual([D.digest.stance[0]]));
 test('proposer chips match member names, max 8', () => {
   const members = [{ id: 'm1', name: '김의원' }, { id: 'm2', name: '이의원' }];
   expect(proposerChips(D, members)).toEqual([{ id: 'm1', name: '김의원' }]);

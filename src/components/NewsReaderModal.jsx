@@ -1,21 +1,11 @@
 import './legacy.css';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { ExternalLink, Share2, X, Eye } from 'lucide-react';
-import { formatDate } from '../utils/dateUtils';
+import { ExternalLink, Share2, X } from 'lucide-react';
 import { relatedNews } from '../utils/relatedNews';
 import { articleShareUrl } from '../config/share';
 import { trackShare, trackOpenOriginal, trackSelectContent } from '../analytics';
 
-function isIconLikeImage(url) {
-  if (!url || typeof url !== 'string') return true;
-  return /btn_textview\.gif$|\/icon|btn.*\.gif$/.test(url);
-}
-
-/**
- * 인앱 요약 브리핑(전문이 아닌 AI 요약 기반 — codex 리뷰 반영해 '요약'임을 명확히).
- * iframe 웹뷰를 대체. 원문은 새 탭으로.
- */
 export default function NewsReaderModal({ article, pool = [], onClose }) {
   const [current, setCurrent] = useState(article);
   const panelRef = useRef(null);
@@ -36,10 +26,8 @@ export default function NewsReaderModal({ article, pool = [], onClose }) {
   const related = useMemo(() => relatedNews(current, pool, 3), [current, pool]);
 
   if (!current) return null;
-  const hasImg = current.image_url && !isIconLikeImage(current.image_url);
-
   const openOriginal = () => {
-    if (current.source_url) {
+    if (/^https?:\/\//i.test(current.source_url)) {
       trackOpenOriginal(current.id, current.source);
       window.open(current.source_url, '_blank', 'noopener,noreferrer');
     }
@@ -69,36 +57,15 @@ export default function NewsReaderModal({ article, pool = [], onClose }) {
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="기사 요약 브리핑"
+        aria-label="언론사 보도"
         onClick={(e) => e.stopPropagation()}
       >
         <button className="bk-modal__close" onClick={onClose} aria-label="닫기"><X size={18} /></button>
 
-        {hasImg && (
-          <div className="reader__hero" style={{ backgroundImage: `url(${current.image_url})` }} />
-        )}
-
-        <span className="bk-badge">{current.category || '뉴스'}</span>
         <h2 className="reader__title">{current.title}</h2>
         <div className="reader__meta">
           <span className="bk-card__src">{current.source}</span>
-          <span>· {formatDate(current.published_at || current.date)}</span>
-          {current.view_count > 0 && (
-            <span className="reader__views"><Eye size={12} /> {current.view_count}</span>
-          )}
         </div>
-
-        <div className="reader__summary-label">AI 요약</div>
-        <p className="reader__body">{current.ai_summary || '요약 없음'}</p>
-        {/* allow-ui-rule */}<p className="reader__disclaimer">※ AI 요약은 원문을 대체하지 않습니다. 세부 내용·인용은 원문에서 확인하세요.</p>
-
-        {Array.isArray(current.keywords) && current.keywords.length > 0 && (
-          <div className="reader__keywords">
-            {current.keywords.slice(0, 8).map((k, i) => (
-              <span key={i} className="reader__kw">#{k}</span>
-            ))}
-          </div>
-        )}
 
         {related.length > 0 && (
           <div className="reader__related">
@@ -108,7 +75,6 @@ export default function NewsReaderModal({ article, pool = [], onClose }) {
                 <span className="reader__related-title">{r.title}</span>
                 <span className="reader__related-src">
                   {r.source}
-                  {(r.published_at || r.date) && ` · ${formatDate(r.published_at || r.date)}`}
                 </span>
               </button>
             ))}

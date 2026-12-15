@@ -63,7 +63,6 @@ export default function Today() {
         <h1 className="today__date">{formatHeader(date)}</h1>
         <button type="button" className="today__nav" onClick={() => go(shiftDate(date, 1))} disabled={isToday} aria-label="다음날"><ChevronRight size={22} /></button>
       </div>
-      {edition && edition.overview && <p className="today__overview">{edition.overview}</p>}
       {ed.loading && <Skeleton lines={3} rows={2} />}
       {top.map((snap, i) => <TopIssueBlock key={snap.id} snap={snap} index={i} />)}
       {edition && <AssemblyToday votes={edition.assembly && edition.assembly.votes} bills={edition.assembly && edition.assembly.bills} />}

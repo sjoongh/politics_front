@@ -15,6 +15,10 @@ export function normalizeIssue(raw) {
 
 /** 화면에 보일 요약. 비었거나 제목과 같으면 null(근거 기사가 없을 때 서버는 요약을 제목과 같게 둔다). */
 export function shownSummary(issue) {
+  if (issue && !issue.has_report && (issueType(issue) === 'news' || issue.type === 'news'
+    || String(issue.id).startsWith('issue_news_') || issue.ai_summarized
+    || ((issueType(issue) === 'bill' || String(issue.id).startsWith('issue_bill_'))
+      && issue.summary_basis !== 'bill'))) return null;
   const s = ((issue && issue.summary) || '').trim();
   if (!s) return null;
   const norm = (t) => String(t || '').replace(/[\s‘’'"“”]/g, '').replace(/논란$/, '');

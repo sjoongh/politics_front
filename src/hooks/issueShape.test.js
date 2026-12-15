@@ -36,3 +36,12 @@ test('summary hidden when empty or same as title', () => {
   expect(shownSummary({ title: '‘하이에나 떼들’ 논란', summary: "최민희 '하이에나 떼들' 발언 사과" })).toBe("최민희 '하이에나 떼들' 발언 사과");
   expect(shownSummary({ title: '국민연금법', summary: '가결 · 8.20 표결 · 찬성 156 · 반대 9 · 기권 12' })).toBe('가결 · 8.20 표결 · 찬성 156 · 반대 9 · 기권 12');
 });
+
+test('구 스냅샷의 자동 보도 요약을 숨기고 검수된 기사 제목은 표시한다', () => {
+  const old = { id: 'issue_news_a', title: '청문회', summary: '예전 기사 발췌' };
+  expect(shownSummary(old)).toBeNull();
+  expect(shownSummary({ ...old, id: 'issue_bill_a' })).toBeNull();
+  expect(shownSummary({ id: 'issue_bill_a', summary_basis: 'bill', summary: '표결 기록' })).toBe('표결 기록');
+  expect(shownSummary({ issue_type: 'news', summary: old.summary })).toBeNull();
+  expect(shownSummary({ ...old, has_report: true, summary: '인사청문회 기한과 절차' })).toBe('인사청문회 기한과 절차');
+});

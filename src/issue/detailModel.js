@@ -28,9 +28,9 @@ export function timelineItems(detail) {
   return all.length >= 2 ? all : [];
 }
 
-/** 상세 입장표: digest.stance 전부(보도 기반 포함). */
+/** 상세 입장표: 공식 자료와 표결만 표시. */
 export function stanceRows(detail) {
-  return ((detail && detail.digest && detail.digest.stance) || []).filter((s) => s && s.actor);
+  return ((detail && detail.digest && detail.digest.stance) || []).filter((s) => s && s.actor && (s.basis === 'official' || s.basis === 'vote'));
 }
 
 /** 수집된 보도 분포. official은 unknown에 합산. 사각지대 문구는 "수집된 보도 중 ○○ 성향 매체 없음"으로 한정. */

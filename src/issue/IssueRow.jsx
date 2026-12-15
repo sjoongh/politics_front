@@ -25,7 +25,7 @@ export default function IssueRow({ issue, to, replace = false, selected = false,
       </span>
       <span className="issue-row__title">{title}</span>
       {sub && <span className="issue-row__sub">{sub}</span>}
-      {summary && <span className="issue-row__summary">{summary}</span>}
+      {summary && <span className="issue-row__summary">{issue.has_report && 'AI 기사 · '}{summary}</span>}
       {stance.length >= 2 && (
         <span className="issue-row__stance">
           {stance.slice(0, 2).map((s, i) => <StanceChip key={i} actor={s.actor} position={s.position} basis={s.basis} />)}
@@ -33,10 +33,10 @@ export default function IssueRow({ issue, to, replace = false, selected = false,
       )}
       {(line.parts.length > 0 || date) && (
         <span className="issue-row__sources num">
-          {line.none && <span className="is-none">공식 기록 없음</span>}
+          {line.none && !issue.has_report && <span className="is-none">공식 기록 없음</span>}
           {line.parts.map((p, i) => (
             <React.Fragment key={p}>
-              {(i > 0 || line.none) && <span className="sep">·</span>}
+              {(i > 0 || (line.none && !issue.has_report)) && <span className="sep">·</span>}
               <span className={line.none ? 'is-none' : undefined}>{p}</span>
             </React.Fragment>
           ))}
