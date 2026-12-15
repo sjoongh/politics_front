@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import BiasBar from './BiasBar';
-import { shortDate } from './format';
 import { getIssueArticles } from '../hooks/issues';
 import './issue.css';
 
@@ -34,7 +33,7 @@ export default function PressSection({ issueId, model, articles, articlesCursor,
           <div>
             {grouped[k].map((a) => (
               <button type="button" key={a.id || a.source_url} className="press__item" onClick={() => onOpenArticle(a, all)}>
-                <span>{a.source}{a.published_at ? ` · ${shortDate(a.published_at)}` : ''}</span>{a.title}
+                <span>{a.source}</span>{a.title}
               </button>
             ))}
           </div>

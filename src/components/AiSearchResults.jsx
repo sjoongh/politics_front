@@ -4,11 +4,10 @@ import { Sparkles, Info } from 'lucide-react';
 import NewsCard from './NewsCard';
 
 const PRESET_LABEL = { today: '오늘', recent: '최근', week: '이번 주', month: '이번 달', year: '올해' };
-const CONF_LABEL = { high: '높음', medium: '보통', low: '낮음' };
 
-export default function AiSearchResults({ result, query, briefingLoading, onRunBriefing, onDetailClick }) {
+export default function AiSearchResults({ result, query, onDetailClick }) {
   if (!result) return null;
-  const { parsed, items = [], briefing, mode, ai } = result;
+  const { parsed, items = [], mode, ai } = result;
   const isFallback = mode !== 'ai_structured';
   // AI 검색을 운영에서 꺼 둔 경우(disabled)는 상시 상태라 '사용할 수 없어' 안내를 띄우지 않는다
   const aiOff = isFallback && ai && ai.fallback_reason === 'disabled';
@@ -47,26 +46,6 @@ export default function AiSearchResults({ result, query, briefingLoading, onRunB
           <Info size={13} /> AI 해석을 사용할 수 없어 키워드 검색으로 보여드려요.
         </div>
       )}
-
-      {/* AI 브리핑 */}
-      {briefing ? (
-        <section className="ai-brief">
-          <div className="ai-brief__head">
-            <Sparkles size={15} /> AI 브리핑
-            <span className="ai-brief__conf">신뢰도 {CONF_LABEL[briefing.confidence] || '낮음'}</span>
-          </div>
-          <p className="ai-brief__answer">{briefing.answer}</p>
-          {/* allow-ui-rule */}<p className="ai-brief__disclaimer">※ 제공된 기사 기반 AI 생성 요약입니다. 정확한 내용은 원문을 확인하세요.</p>
-        </section>
-      ) : ai?.briefing_requested && !briefingLoading ? (
-        <div className="ai-search__fallback">
-          <Info size={13} /> AI 브리핑을 생성하지 못했어요. 잠시 후 다시 시도해 주세요.
-        </div>
-      ) : items.length > 0 && !isFallback ? (
-        <button className="ai-brief__cta" onClick={onRunBriefing} disabled={briefingLoading}>
-          <Sparkles size={15} /> {briefingLoading ? 'AI가 정리하는 중…' : '이 결과로 AI 브리핑 생성'}
-        </button>
-      ) : null}
 
       {/* 결과 목록 */}
       {items.length > 0 ? (

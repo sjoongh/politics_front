@@ -59,8 +59,7 @@ export default function Search() {
             <h2 className="section-title">기사</h2>
             {ai.loading && <Skeleton lines={2} rows={3} />}
             {!ai.loading && ai.result && (
-              <AiSearchResults result={ai.result} query={q} briefingLoading={ai.briefingLoading}
-                onRunBriefing={() => ai.runBriefing(q)} onDetailClick={(type, content) => openArticle(content, (ai.result && ai.result.items) || [])} />
+              <AiSearchResults result={ai.result} query={q} onDetailClick={(type, content) => openArticle(content, (ai.result && ai.result.items) || [])} />
             )}
           </section>
         </>

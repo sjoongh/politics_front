@@ -19,7 +19,7 @@ export default function TopIssueBlock({ snap, index }) {
       <div className="top-issue__no"><span className="num">{index + 1}</span><Badge kind="status" value={snap.status} /><Badge kind="category" value={snap.category} /></div>
       <span className="top-issue__title">{snap.title}</span>
       <div className="top-issue__grid">
-        {summary && <><b>무슨 일</b><span>{summary}</span></>}
+        {summary && <><b>{snap.has_report ? 'AI 기사' : '무슨 일'}</b><span>{summary}</span></>}
         {stance.length > 0 && <><b>입장</b><span className="top-issue__stance">{stance.map((s, i) => <StanceChip key={i} actor={s.actor} position={s.position} basis={s.basis} />)}</span></>}
         {rec.length > 0 && <><b>공식 기록</b><span className="num">{rec.join(' · ')}</span></>}
       </div>

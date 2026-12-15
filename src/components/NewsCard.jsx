@@ -4,11 +4,6 @@ import { formatDate } from '../utils/dateUtils';
 
 const NewsCard = ({ item, type, onDetailClick = () => {}, featured = false, compact = false }) => {
 
-  function isIconLikeImage(url) {
-    if (!url || typeof url !== 'string') return true;
-    return /btn_textview\.gif$|\/icon|btn.*\.gif$/.test(url);
-  }
-
   const renderPresidentPolicy = (policy) => (
     <article className="bk-card">
       <div className="bk-card__body">
@@ -63,7 +58,6 @@ const NewsCard = ({ item, type, onDetailClick = () => {}, featured = false, comp
   };
 
   const renderNewsUpdate = (news) => {
-    const hasImg = news.image_url && !isIconLikeImage(news.image_url);
     if (compact) {
       return (
         <article
@@ -73,17 +67,10 @@ const NewsCard = ({ item, type, onDetailClick = () => {}, featured = false, comp
           onClick={() => onDetailClick('news', news)}
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onDetailClick('news', news)}
         >
-          {hasImg && (
-            <div className="news-row__thumb" style={{ backgroundImage: `url(${news.image_url})` }} aria-hidden="true" />
-          )}
           <div className="news-row__body">
             <h3 className="news-row__title">{news.title}</h3>
             <div className="news-row__meta">
               <span className="bk-card__src">{news.source}</span>
-              {(news.published_at || news.date) && (
-                <span> · {formatDate(news.published_at || news.date)}</span>
-              )}
-              {news.category && <span> · {news.category}</span>}
             </div>
           </div>
         </article>
@@ -97,17 +84,11 @@ const NewsCard = ({ item, type, onDetailClick = () => {}, featured = false, comp
         onClick={() => onDetailClick('news', news)}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onDetailClick('news', news)}
       >
-        {hasImg && (
-          <div className="bk-card__thumb" style={{ backgroundImage: `url(${news.image_url})` }} />
-        )}
         <div className="bk-card__body">
-          <span className="bk-badge bk-badge--alert">{news.category || '뉴스'}</span>
           <h3 className="bk-card__title">{news.title}</h3>
-          <p className="bk-card__summary">{news.ai_summary}</p>
           <div className="bk-card__meta">
             <span className="bk-card__src">
               {news.source}
-              {(news.published_at || news.date) && ` · ${formatDate(news.published_at || news.date)}`}
             </span>
             <span className="bk-card__more">자세히 →</span>
           </div>
