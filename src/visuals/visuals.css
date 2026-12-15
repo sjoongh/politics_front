@@ -1,0 +1,18 @@
+.issue-art { display: block; width: 100%; aspect-ratio: 8 / 3; border-radius: var(--r-panel); }
+.issue-art.is-small { width: clamp(80px, 22vw, 128px); aspect-ratio: 4 / 3; }
+.issue-row:has(.issue-art) { display: flow-root; }
+.issue-row .issue-art.is-small { float: right; margin-left: var(--sp-3); width: clamp(76px, 22vw, 112px); }
+
+.report-figure { margin: var(--sp-4) 0; color: var(--text); font-size: var(--fs-14); }
+.report-figure--vote { background: var(--surface-2); padding: var(--sp-4); border-block: 1px solid var(--hairline); }
+.report-figure__votes { position: relative; max-width: 320px; margin: var(--sp-3) auto; }
+.report-figure__votes svg { display: block; width: 100%; }
+.report-figure__votes strong { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font-size: var(--fs-15); }
+.vote-dot--yes { color: var(--pos-yes); }
+.vote-dot--no { color: var(--pos-no); }
+.vote-dot--abstain { color: var(--pos-neutral); }
+.report-figure__votes circle { fill: currentColor; }
+.report-figure__caption i { display: inline-block; margin-right: var(--sp-1); width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.report-figure__caption { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); color: var(--text-2); font-size: var(--fs-13); margin-top: var(--sp-2); }
+.report-figure__caption b { color: var(--text); }
+.report-figure--vote .report-figure__caption { justify-content: center; }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router';
+import IssueArt from '../visuals/IssueArt';
 import Badge from '../ui/Badge';
 import StanceChip from './StanceChip';
 import { sourceLine } from './sourceLine';
@@ -8,7 +9,7 @@ import { shortDate, collectionTime, issueHeading } from './format';
 import './issue.css';
 
 /** 이슈 행(링크). 입장 칩은 공식 근거(발표·표결) 2개 이상일 때만 최대 2개. 성향 막대는 행에 두지 않는다. */
-export default function IssueRow({ issue, to, replace = false, selected = false, state, onSelect }) {
+export default function IssueRow({ issue, subject, to, replace = false, selected = false, state, onSelect }) {
   const line = sourceLine(issue);
   const stance = officialStance(issue);
   const isBill = issue.type === 'bill';
@@ -20,6 +21,7 @@ export default function IssueRow({ issue, to, replace = false, selected = false,
   return (
     <Link to={to || `/issues/${issue.id}`} replace={replace} state={state} className={`issue-row${selected ? ' is-selected' : ''}`}
       aria-current={selected ? 'true' : undefined} data-issue-id={issue.id} onClick={() => onSelect && onSelect(issue.id)}>
+      {subject && <IssueArt subject={subject} small />}
       {(issue.type !== 'news' || issue.status !== '진행중' || issue.category !== '정치') && <span className="issue-row__badges">
         <Badge kind="status" value={issue.status} />
         <Badge kind="category" value={issue.category} />

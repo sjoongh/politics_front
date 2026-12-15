@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ArrowLeft, ExternalLink, Share2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import ReportFigure from '../visuals/ReportFigure';
 import { issueHeading, collectionTime } from '../issue/format';
 import Badge from '../ui/Badge';
 import AnchorTabs from '../ui/AnchorTabs';
@@ -93,6 +94,7 @@ export default function IssueDetail() {
             <section className="detail__section">
               <p className="detail__note">브리핑코리아 AI 기사 · {detail.report.reviewed_on} 검수 · {detail.report.revision}판</p>
               <h2 className="section-title">{detail.report.headline}</h2>
+              <ReportFigure issue={detail} records={records} />
               {detail.report.paragraphs.map(({ text }, i) => (
                 <p className="detail__summary" key={i}>{text}</p>
               ))}

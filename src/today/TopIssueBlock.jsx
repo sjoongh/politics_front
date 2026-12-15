@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router';
 import { collectionTime, issueHeading } from '../issue/format';
+import IssueArt from '../visuals/IssueArt';
 import Badge from '../ui/Badge';
 import StanceChip from '../issue/StanceChip';
 import { voteLabel, shownSummary } from '../hooks/issueShape';
 
-export default function TopIssueBlock({ snap, index }) {
+export default function TopIssueBlock({ snap, index, subject }) {
   const c = snap.counts || {};
   const stance = (snap.stance || []).filter((s) => s.basis === 'official' || s.basis === 'vote').slice(0, 3);
   const summary = shownSummary(snap);
@@ -17,7 +18,8 @@ export default function TopIssueBlock({ snap, index }) {
   if (c.gov) rec.push(`정부 발표 ${c.gov}`);
   if (c.bill) rec.push(`법안 ${c.bill}`);
   return (
-    <Link to={`/issues/${snap.id}`} state={{ fromEdition: true }} className="top-issue">
+    <Link to={`/issues/${snap.id}`} state={{ fromEdition: true }} className={index === 0 ? 'top-issue is-lead' : 'top-issue'}>
+      {subject && <IssueArt subject={subject} small={index !== 0} />}
       <span className="top-issue__no num">{String(index + 1).padStart(2, '0')}</span>
       <div className="top-issue__body">
         <div className="top-issue__meta">
