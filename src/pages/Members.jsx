@@ -51,7 +51,7 @@ export default function Members() {
       <div className="members__pane">
         <div className="members__controls">
           <label className="members__search"><Search size={16} aria-hidden="true" />
-            <input value={query} onChange={(e) => setParam('q', e.target.value, '')} placeholder="이름·지역구" aria-label="의원 검색" />
+            <input type="search" name="member" autoComplete="off" value={query} onChange={(e) => setParam('q', e.target.value, '')} placeholder="이름·지역구…" aria-label="의원 검색" />
           </label>
           <FilterChips options={parties} value={party} onChange={(v) => setParam('p', v, '전체')} label="정당" />
           <SegmentedSort options={SORTS} value={sort} onChange={(v) => setParam('s', v, 'name')} />

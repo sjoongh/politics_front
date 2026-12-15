@@ -5,6 +5,7 @@ import IssueRow from '../issue/IssueRow';
 import MemberRow from '../member/MemberRow';
 import AiSearchResults from '../components/AiSearchResults';
 import SourceBrowser from '../search/SourceBrowser';
+import ErrorRetry from '../ui/ErrorRetry';
 import Skeleton from '../ui/Skeleton';
 import { matchIssues, matchMembers, normalizeQuery } from '../search/catalogMatch';
 import { getIssues } from '../hooks/issues';
@@ -18,20 +19,27 @@ export default function Search() {
   const q = normalizeQuery(params.get('q'));
   const [input, setInput] = useState(params.get('q') || '');
   const [issues, setIssues] = useState([]);
-  const { members } = useMembers();
-  const ai = useAiSearch();
+  const { members, error: memberError, refresh } = useMembers();
+  const [issueError, setIssueError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const ai = useAiSearch(q);
   const { openArticle } = useReader();
 
-  useEffect(() => { getIssues(null, 200).then(setIssues).catch(() => {}); }, []);
+  useEffect(() => {
+    let active = true;
+    setIssueError(false);
+    getIssues(null, 200).then((rows) => { if (active) setIssues(rows); })
+      .catch(() => { if (active) setIssueError(true); });
+    return () => { active = false; };
+  }, [attempt]);
   useEffect(() => { setInput(params.get('q') || ''); }, [params]);
-  useEffect(() => { if (q) ai.run(q); else ai.clear(); // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q]);
 
   const issueHits = useMemo(() => matchIssues(issues, q), [issues, q]);
   const memberHits = useMemo(() => matchMembers(members, q), [members, q]);
   const submit = (e) => {
     e.preventDefault();
     const term = input.trim();
+    if (q && normalizeQuery(term) === q) { ai.reload(); return; }
     setParams(term ? { q: term } : {}, { replace: false });
   };
 
@@ -39,12 +47,16 @@ export default function Search() {
     <div className="search">
       <form className="search__box" role="search" onSubmit={submit}>
         <SearchIcon size={18} aria-hidden="true" />
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="이슈·의원·기사" aria-label="검색어" autoFocus />
+        <input type="search" name="q" autoComplete="off" value={input} onChange={(e) => setInput(e.target.value)} placeholder="이슈·의원·기사 검색…" aria-label="검색어" />
         <button type="submit">검색</button>
       </form>
-      {!q && <SourceBrowser />}
+      {!q && (params.get('q')?.trim()
+        ? <p role="status" className="search__hint">검색어는 두 글자 이상</p>
+        : <SourceBrowser />)}
       {q && (
         <>
+          {issueError && <ErrorRetry message="이슈를 불러오지 못했어요." onRetry={() => setAttempt((n) => n + 1)} />}
+          {memberError && <ErrorRetry message="의원 정보를 불러오지 못했어요." onRetry={refresh} />}
           {issueHits.length > 0 && (
             <section><h2 className="section-title">이슈 {issueHits.length}</h2>
               <div className="hairline-list">{issueHits.map((i) => <IssueRow key={i.id} issue={i} />)}</div>
@@ -57,7 +69,8 @@ export default function Search() {
           )}
           <section>
             <h2 className="section-title">기사</h2>
-            {ai.loading && <Skeleton lines={2} rows={3} />}
+            {ai.loading && <div role="status" aria-label="기사 검색 중"><Skeleton lines={2} rows={3} /></div>}
+            {ai.error && <ErrorRetry message="기사를 검색하지 못했어요." onRetry={ai.reload} />}
             {!ai.loading && ai.result && (
               <AiSearchResults result={ai.result} query={q} onDetailClick={(type, content) => openArticle(content, (ai.result && ai.result.items) || [])} />
             )}

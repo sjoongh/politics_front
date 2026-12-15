@@ -10,3 +10,8 @@ test('match members by name or district', () => {
   expect(matchMembers([{ id: 'a', name: '김', district: '수원' }, { id: 'b', name: '박', district: '서울' }], '수원').map((m) => m.id)).toEqual(['a']);
   expect(matchMembers([{ id: 'a', name: '김', district: '수원' }], '가')).toEqual([]);
 });
+
+test('주제명과 기존 제목으로 같은 이슈를 검색할 수 있다', () => {
+  const issues = [{ id: 'a', title: '‘초고속 임명’ 논란', display_title: '김가람 장관 임명' }];
+  for (const q of ['초고속', '김가람', '임명']) expect(matchIssues(issues, q)).toEqual(issues);
+});

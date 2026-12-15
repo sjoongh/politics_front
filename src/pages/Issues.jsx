@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Outlet, useParams, useSearchParams } from 'react-router';
+import { Outlet, useLocation, useParams, useSearchParams } from 'react-router';
 import FilterChips from '../ui/FilterChips';
 import SegmentedSort from '../ui/SegmentedSort';
 import Skeleton from '../ui/Skeleton';
@@ -27,6 +27,7 @@ export const SORTS = [
 export default function Issues() {
   const [params, setParams] = useSearchParams();
   const { id } = useParams();
+  const { state } = useLocation();
   const desktop = useIsDesktop();
   const filterId = FILTERS.some((f) => f.id === params.get('f')) ? params.get('f') : 'all';
   const sort = SORTS.some((s) => s.id === params.get('s')) ? params.get('s') : 'rank';
@@ -35,7 +36,7 @@ export default function Issues() {
   const split = desktop && !!id;
   const detailOnly = !desktop && !!id;
 
-  useScrollRestore(`issues:${filterId}:${sort}`, !detailOnly && !page.loading);
+  useScrollRestore(`issues:${filterId}:${sort}`, !detailOnly && !page.loading && !state?.fromEdition);
   // 상세 닫힘 후 포커스를 선택했던 행으로 복귀(키보드 사용자)
   const lastId = useRef(null);
   useEffect(() => {
@@ -51,7 +52,7 @@ export default function Issues() {
   const setParam = (k, v) => {
     const next = new URLSearchParams(params);
     if (v && v !== 'all' && v !== 'rank') next.set(k, v); else next.delete(k);
-    setParams(next, { replace: true });
+    setParams(next, { replace: true, state });
   };
   const linkTo = (issueId) => `/issues/${issueId}${params.toString() ? `?${params}` : ''}`;
 
@@ -66,7 +67,7 @@ export default function Issues() {
         </div>
         {page.error && <ErrorRetry message={page.error} onRetry={page.reload} />}
         <div className="issues__list hairline-list">
-          {page.items.map((iss) => <IssueRow key={iss.id} issue={iss} to={linkTo(iss.id)} replace={split} selected={iss.id === id} />)}
+          {page.items.map((iss) => <IssueRow key={iss.id} issue={iss} to={linkTo(iss.id)} replace={split} state={split && state?.fromEdition ? state : null} selected={iss.id === id} />)}
         </div>
         {page.loading && <Skeleton lines={3} rows={page.items.length ? 1 : 4} />}
         {!page.loading && page.hasMore && (

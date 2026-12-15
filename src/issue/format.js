@@ -27,7 +27,22 @@ export function tallyWidths(vote) {
   return { yes: y, no: n, abstain: Math.max(0, 100 - y - n) };
 }
 
-/** '2026-11-08' | '2026-11-10T01:00:00Z' | '2026-11-08 12:00:00' → 'M.D' (KST 기준) */
+/** 시각이 존재하는 보도만 한국 시간으로 표시한다. */
+export function collectionTime(value) {
+  if (!value || String(value).length <= 10) return '';
+  const stamp = String(value).replace(' ', 'T');
+  const utc = Date.parse(/(Z|[+-]\d\d:\d\d)$/i.test(stamp) ? stamp : stamp + 'Z');
+  if (!Number.isFinite(utc)) return '';
+  return new Date(utc + 9 * 3600 * 1000).toISOString().slice(5, 16).replace('-', '.').replace('T', ' ');
+}
+
+export function issueHeading(issue) {
+  if (issue.type === 'bill' && issue.law_name) return issue.law_name;
+  if (issue.display_title) return issue.display_title;
+  const news = issue.type === 'news' || String(issue.id).startsWith('issue_news_');
+  return news ? (issue.title || '').replace(/^(‘.+’) 논란$/, '$1') : issue.title;
+}
+
 export function shortDate(value) {
   if (!value) return '';
   const s = String(value);

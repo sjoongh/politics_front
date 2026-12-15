@@ -8,6 +8,11 @@ const PRESET_LABEL = { today: '오늘', recent: '최근', week: '이번 주', mo
 export default function AiSearchResults({ result, query, onDetailClick }) {
   if (!result) return null;
   const { parsed, items = [], mode, ai } = result;
+  if (!items.length) return (
+    <div className="empty-rich" role="status">
+      <p className="empty-rich__msg">‘{query}’에 맞는 기사가 없습니다.</p>
+    </div>
+  );
   const isFallback = mode !== 'ai_structured';
   // AI 검색을 운영에서 꺼 둔 경우(disabled)는 상시 상태라 '사용할 수 없어' 안내를 띄우지 않는다
   const aiOff = isFallback && ai && ai.fallback_reason === 'disabled';
@@ -27,7 +32,7 @@ export default function AiSearchResults({ result, query, onDetailClick }) {
         <span className="section-head__title">
           {isFallback ? '키워드 일치' : <><Sparkles size={18} /> AI 검색 결과</>}
         </span>
-        <span className="ai-search__count">{items.length}건</span>
+        <span className="ai-search__count" role="status">{items.length}건</span>
       </div>
 
       {/* AI가 이해한 검색 */}
@@ -48,17 +53,11 @@ export default function AiSearchResults({ result, query, onDetailClick }) {
       )}
 
       {/* 결과 목록 */}
-      {items.length > 0 ? (
-        <div className="news-list" style={{ marginTop: 14 }}>
-          {items.map((news, idx) => (
-            <NewsCard key={news.id || idx} item={news} type="news" compact onDetailClick={onDetailClick} />
-          ))}
-        </div>
-      ) : (
-        <div className="empty-rich">
-          <p className="empty-rich__msg">'{query}' 결과 0건</p>
-        </div>
-      )}
+      <div className="news-list">
+        {items.map((news, idx) => (
+          <NewsCard key={news.id || idx} item={news} type="news" compact onDetailClick={onDetailClick} />
+        ))}
+      </div>
     </div>
   );
 }
