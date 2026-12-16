@@ -20,19 +20,21 @@ export default function Search() {
   const q = normalizeQuery(params.get('q'));
   const [input, setInput] = useState(params.get('q') || '');
   const [issues, setIssues] = useState([]);
-  const { members, error: memberError, refresh } = useMembers();
+  const searching = !!q;
+  const { members, error: memberError, refresh } = useMembers(searching);
   const [issueError, setIssueError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const ai = useAiSearch(q);
   const { openArticle } = useReader();
 
   useEffect(() => {
+    if (!searching) return undefined;
     let active = true;
     setIssueError(false);
     getIssues(null, 200).then((rows) => { if (active) setIssues(rows); })
       .catch(() => { if (active) setIssueError(true); });
     return () => { active = false; };
-  }, [attempt]);
+  }, [searching, attempt]);
   useEffect(() => { setInput(params.get('q') || ''); }, [params]);
 
   const issueHits = useMemo(() => matchIssues(issues, q), [issues, q]);

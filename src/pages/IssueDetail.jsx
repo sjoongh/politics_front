@@ -13,7 +13,7 @@ import StanceTable from '../issue/StanceTable';
 import Timeline from '../issue/Timeline';
 import PressSection from '../issue/PressSection';
 import ProposerChips from '../issue/ProposerChips';
-import { officialRecords, timelineItems, stanceRows, pressModel, proposerChips, relatedStatutes, detailSections } from '../issue/detailModel';
+import { officialRecords, timelineItems, stanceRows, pressModel, hasProposers, proposerChips, relatedStatutes, detailSections } from '../issue/detailModel';
 import { shownSummary } from '../hooks/issueShape';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useIssueDetail } from '../hooks/useIssueDetail';
@@ -33,7 +33,7 @@ export default function IssueDetail() {
   const fromEdition = state?.fromEdition === true;
   const desktop = useIsDesktop();
   const { detail, loading, error, reload } = useIssueDetail(id);
-  const { members } = useMembers();
+  const { members } = useMembers(hasProposers(detail));
   const { openArticle } = useReader();
   const [active, setActive] = useState(null);
   useEffect(() => { setActive(null); }, [id]);

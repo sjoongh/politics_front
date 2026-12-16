@@ -82,13 +82,18 @@ function toResponse(snap, config, stale) {
 
 export function withSnapshots(defaultAdapter, { fetchImpl, now = () => Date.now() } = {}) {
   const doFetch = fetchImpl || ((...a) => fetch(...a));
+  // 같은 공개 파일의 진행 중인 요청만 공유한다. 응답 후에는 새 판·재시도·자정 판정을 막지 않는다.
+  const pending = new Map();
   return async function snapshotAdapter(config) {
     const isGet = (config.method || 'get').toLowerCase() === 'get';
     const key = isGet ? canonicalKey(config) : null;
     const file = key && SNAPSHOT_FILES[key];
     if (!file) return defaultAdapter(config);
 
-    const snap = await loadSnapshot(file, key, doFetch);
+    if (!pending.has(key)) {
+      pending.set(key, loadSnapshot(file, key, doFetch).finally(() => pending.delete(key)));
+    }
+    const snap = await pending.get(key);
     const t = now();
     if (snap && isFresh(snap, key, t)) return toResponse(snap, config, false);
     try {

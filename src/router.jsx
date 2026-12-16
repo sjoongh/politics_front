@@ -7,9 +7,26 @@ import IssueDetail from './pages/IssueDetail';
 import Members from './pages/Members';
 import MemberDetail from './pages/MemberDetail';
 import Search from './pages/Search';
-import Me from './pages/Me';
+import Skeleton from './ui/Skeleton';
+import ErrorRetry from './ui/ErrorRetry';
 
 import { legacyRedirect } from './legacyRedirect';
+
+// 로그인·내 정보에만 필요한 MUI를 읽기 화면의 첫 번들에서 분리한다.
+function AccountRoute() {
+  const [Page, setPage] = React.useState(null);
+  const [failed, setFailed] = React.useState(false);
+  useEffect(() => {
+    let active = true;
+    import('./pages/Me').then(
+      (module) => { if (active) setPage(() => module.default); },
+      () => { if (active) setFailed(true); },
+    );
+    return () => { active = false; };
+  }, []);
+  if (failed) return <ErrorRetry message="내 정보를 불러오지 못했어요." onRetry={() => window.location.reload()} />;
+  return Page ? <Page /> : <Skeleton rows={3} />;
+}
 
 function LegacyRedirects({ children }) {
   const location = useLocation();
@@ -37,7 +54,7 @@ export default function AppRouter() {
               <Route path=":id" element={<MemberDetail />} />
             </Route>
             <Route path="/search" element={<Search />} />
-            <Route path="/me" element={<Me />} />
+            <Route path="/me" element={<AccountRoute />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

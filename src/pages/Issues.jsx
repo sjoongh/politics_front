@@ -7,7 +7,7 @@ import ErrorRetry from '../ui/ErrorRetry';
 import { leadSubjects } from '../visuals/subject';
 import IssueRow from '../issue/IssueRow';
 import { useIssuesPage } from '../hooks/useIssuesPage';
-import { useIsDesktop } from '../hooks/useMediaQuery';
+import { useListPane } from '../hooks/useMediaQuery';
 import { useScrollRestore } from '../hooks/useScrollRestore';
 import './Issues.css';
 
@@ -29,13 +29,11 @@ export default function Issues() {
   const [params, setParams] = useSearchParams();
   const { id } = useParams();
   const { state } = useLocation();
-  const desktop = useIsDesktop();
+  const { split, detailOnly, loadList } = useListPane(id);
   const filterId = FILTERS.some((f) => f.id === params.get('f')) ? params.get('f') : 'all';
   const sort = SORTS.some((s) => s.id === params.get('s')) ? params.get('s') : 'rank';
   const filter = FILTERS.find((f) => f.id === filterId).value;
-  const page = useIssuesPage({ sort, filter });
-  const split = desktop && !!id;
-  const detailOnly = !desktop && !!id;
+  const page = useIssuesPage({ sort, filter, enabled: loadList });
 
   useScrollRestore(`issues:${filterId}:${sort}`, !detailOnly && !page.loading && !state?.fromEdition);
   // 상세 닫힘 후 포커스를 선택했던 행으로 복귀(키보드 사용자)

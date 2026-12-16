@@ -1,4 +1,4 @@
-import { officialRecords, timelineItems, pressModel, stanceRows, proposerChips, detailSections, relatedStatutes } from './detailModel';
+import { officialRecords, timelineItems, pressModel, stanceRows, hasProposers, proposerChips, detailSections, relatedStatutes } from './detailModel';
 
 const D = {
   events: [],
@@ -40,4 +40,11 @@ test('법제처 조문만 연결하고 공식 기록에 합산하지 않는다',
   const detail = { related_statutes: [valid, { label: '외부', url: 'https://www.law.go.kr.other.com/' }, null] };
   expect(relatedStatutes(detail)).toEqual([valid]);
   expect(officialRecords(detail)).toEqual([]);
+});
+
+test('발의 의원을 대조할 이름이 있을 때만 명단을 조회한다', () => {
+  expect(hasProposers(null)).toBe(false);
+  expect(hasProposers({ source_panels: { assembly_vote: [{}] } })).toBe(false);
+  expect(hasProposers({ source_panels: { assembly_bill: [{ bill: { proposers: [] } }] } })).toBe(false);
+  expect(hasProposers(D)).toBe(true);
 });

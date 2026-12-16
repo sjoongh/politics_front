@@ -9,7 +9,7 @@ import { PhotoCredit, portraitPath } from '../member/Portrait';
 import MemberRow from '../member/MemberRow';
 import { filterMembers, partyOptions } from '../member/memberModel';
 import { useMembers } from '../hooks/useMembers';
-import { useIsDesktop } from '../hooks/useMediaQuery';
+import { useListPane } from '../hooks/useMediaQuery';
 import { useScrollRestore } from '../hooks/useScrollRestore';
 import './Members.css';
 
@@ -19,15 +19,13 @@ const SORTS = [{ id: 'name', label: '이름순' }, { id: 'term', label: '선수�
 export default function Members() {
   const [params, setParams] = useSearchParams();
   const { id } = useParams();
-  const desktop = useIsDesktop();
-  const { members, loading, error, refresh } = useMembers();
+  const { split, detailOnly, loadList } = useListPane(id);
+  const { members, loading, error, refresh } = useMembers(loadList);
   const query = params.get('q') || '';
   const party = params.get('p') || '전체';
   const sort = SORTS.some((s) => s.id === params.get('s')) ? params.get('s') : 'name';
   const list = useMemo(() => filterMembers(members, { query, party, sort }), [members, query, party, sort]);
   const parties = useMemo(() => partyOptions(members), [members]);
-  const split = desktop && !!id;
-  const detailOnly = !desktop && !!id;
   useScrollRestore(`members:${query}:${party}:${sort}`, !detailOnly && !loading);
   const lastId = useRef(null);
   useEffect(() => {

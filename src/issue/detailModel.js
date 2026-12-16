@@ -59,6 +59,10 @@ export function pressModel(detail) {
   return { counts, total, blindspotText, groups };
 }
 
+export function hasProposers(detail) {
+  return panels(detail).bills.some((s) => s.bill?.proposers?.some(Boolean));
+}
+
 /** 연결 법안의 제안자 중 의원 목록과 이름이 일치하는 사람(최대 8). */
 export function proposerChips(detail, members) {
   const names = [];
