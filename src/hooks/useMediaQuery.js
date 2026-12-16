@@ -15,3 +15,13 @@ export function useMediaQuery(query) {
 }
 
 export const useIsDesktop = () => useMediaQuery('(min-width: 1024px)');
+
+// 모바일에서 상세 링크를 곧바로 열면 목록은 보일 때까지 보류한다.
+// 한 번 연 목록은 상세 이동·화면 회전 중에도 커서와 스크롤을 보존한다.
+export function useListPane(id) {
+  const desktop = useIsDesktop();
+  const detailOnly = !desktop && !!id;
+  const [opened, setOpened] = useState(!detailOnly);
+  useEffect(() => { if (!detailOnly) setOpened(true); }, [detailOnly]);
+  return { split: desktop && !!id, detailOnly, loadList: opened || !detailOnly };
+}

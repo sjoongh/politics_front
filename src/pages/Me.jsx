@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { ThemeProvider } from '@mui/material/styles';
+import { makeTheme } from '../theme/muiTheme';
+import { useThemeMode } from '../theme/ThemeContext';
 import { useNavigate } from 'react-router';
 import LoginForm from '../components/LoginForm';
 import AboutModal from '../components/AboutModal';
@@ -9,6 +12,12 @@ import { useForYou } from '../hooks/useNewsHooks';
 import { useReader } from '../layout/AppFrame';
 
 export default function Me() {
+  const { resolved } = useThemeMode();
+  const theme = React.useMemo(() => makeTheme(resolved), [resolved]);
+  return <ThemeProvider theme={theme}><Account /></ThemeProvider>;
+}
+
+function Account() {
   const { user, logout } = useAppContext();
   const navigate = useNavigate();
   const forYou = useForYou(!!user);

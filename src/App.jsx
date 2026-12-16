@@ -1,17 +1,13 @@
 import React from 'react';
 import { Toaster } from 'react-hot-toast';
-import { ThemeProvider } from '@mui/material';
-import { makeTheme } from './theme/muiTheme';
-import { ThemeModeProvider, useThemeMode } from './theme/ThemeContext';
+import { ThemeModeProvider } from './theme/ThemeContext';
 import { AppProvider } from './components/AppContext';
 import AppRouter from './router';
 import './App.css';
 
-function ThemedRoot() {
-  const { resolved } = useThemeMode();
-  const muiTheme = React.useMemo(() => makeTheme(resolved), [resolved]);
+export default function App() {
   return (
-    <ThemeProvider theme={muiTheme}>
+    <ThemeModeProvider>
       <AppProvider>
         <AppRouter />
         <Toaster
@@ -23,14 +19,6 @@ function ThemedRoot() {
           }}
         />
       </AppProvider>
-    </ThemeProvider>
-  );
-}
-
-export default function App() {
-  return (
-    <ThemeModeProvider>
-      <ThemedRoot />
     </ThemeModeProvider>
   );
 }

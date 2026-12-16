@@ -1,14 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getMembers, getMemberDetail } from './members';
 
-export function useMembers() {
+export function useMembers(enabled = true) {
   const [members, setMembers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState(null);
 
   const load = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       setMembers(await getMembers());
     } catch (err) {
       setError(err.message || '의원을 불러오지 못했습니다.');
@@ -17,7 +18,7 @@ export function useMembers() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (enabled) load(); }, [enabled, load]);
   return { members, loading, error, refresh: load };
 }
 

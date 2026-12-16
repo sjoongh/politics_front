@@ -117,3 +117,31 @@ test('per-file freshness window from the backend is honoured (members refresh da
     cfg('/api/members', { limit: 400 }));
   expect(r2.data.data.members).toEqual(['api']);   // 상한 26시간으로 고정
 });
+
+test('동일한 공개 목록은 내려받는 동안만 공유하고 다음 조회는 다시 확인한다', async () => {
+  const fetchImpl = fakeFetch({ 'issues-rank-30.json': snapFile(issuesKey, NOW - H) });
+  const api = fakeAdapter(null);
+  const adapter = withSnapshots(api, { fetchImpl, now: () => NOW });
+  const first = cfg('/api/issues', { sort: 'rank', v: 2, limit: 30 });
+  const second = cfg('/api/issues', { limit: 30, sort: 'rank', v: 2 });
+  const [a, b] = await Promise.all([adapter(first), adapter(second)]);
+  expect(fetchImpl.calls).toHaveLength(1);
+  expect(a.config).toBe(first);
+  expect(b.config).toBe(second);
+  await adapter(first);
+  expect(fetchImpl.calls).toHaveLength(2);
+  expect(api.calls).toHaveLength(0);
+});
+
+test('정적 파일 실패는 저장하지 않고 다른 파일과 API 재시도를 막지 않는다', async () => {
+  const files = { 'today.json': 'fail', 'issues-rank-30.json': snapFile(issuesKey, NOW) };
+  const api = fakeAdapter({ success: true, data: 'api' });
+  const adapter = withSnapshots(api, { fetchImpl: fakeFetch(files), now: () => NOW });
+  const today = cfg('/api/today', {});
+  const [a, b] = await Promise.all([adapter(today), adapter(cfg('/api/issues', { limit: 30, sort: 'rank', v: 2 }))]);
+  expect(a.data.data).toBe('api');
+  expect(b.data.data.items).toEqual(['snap']);
+  files['today.json'] = snapFile('/api/today', NOW, 'restored');
+  expect((await adapter(today)).data.data).toBe('restored');
+  expect(api.calls).toHaveLength(1);
+});

@@ -1,4 +1,4 @@
-import { createTheme } from '@mui/material';
+import { createTheme } from '@mui/material/styles';
 
 const palettes = {
   // 토큰 정본(src/theme/tokens.css)과 같은 값. MUI는 로그인·마이페이지 폼에서만 쓴다.
@@ -21,7 +21,7 @@ export function makeTheme(mode) {
       background: { default: p.bgDefault, paper: p.bgPaper },
       text: { primary: p.textPrimary, secondary: p.textSecondary },
     },
-    typography: { fontFamily: `'Pretendard', -apple-system, sans-serif` },
+    typography: { fontFamily: 'var(--font-base)' },
     shape: { borderRadius: 8 },
   });
 }
