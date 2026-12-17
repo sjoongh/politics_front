@@ -30,6 +30,39 @@ export function analyticsEnabled() {
   return appSurface() !== 'web' || PROD_HOSTS.includes(window.location.hostname);
 }
 
+const channels = new Set(['x', 'threads', 'instagram', 'facebook', 'naver_blog', 'linkedin', 'kakao_channel']);
+
+// 최초 문서의 홍보 링크만 허용한다. 검색어·로그인 코드·임의의 캠페인 값은 넘기지 않는다.
+export function landingParams({ origin, pathname, search }) {
+  const clean = { page_location: origin + pathname };
+  const query = new URLSearchParams(search);
+  const fields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+  if (fields.some((key) => query.getAll(key).length > 1)) return clean;
+  const [source, medium, name, content] = fields.map((key) => query.get(key));
+  if (!channels.has(source) || medium !== 'social') return clean;
+  const issue = /^\/issues\/(issue_news_[a-f0-9]{14}|issue_bill_PRC_[A-Z0-9]{30})\/?$/.exec(pathname);
+  if (!issue) return clean;
+  if (name === 'bk_week1') {
+    if (!/^day[1-7]$/.test(content)) return clean;
+  } else if (content !== null || (name !== 'bk_' + issue[1] && !/^bk_[0-9]{7}$/.test(name))) {
+    return clean;
+  }
+  const tags = new URLSearchParams({ utm_source: source, utm_medium: medium, utm_campaign: name });
+  if (content) tags.set('utm_content', content);
+  return {
+    page_location: clean.page_location + '?' + tags.toString(),
+    campaign_source: source, campaign_medium: medium, campaign_name: name,
+    ...(content && { campaign_content: content }),
+  };
+}
+
+function referrerOrigin() {
+  try { return new URL(document.referrer).origin; } catch { return ''; }
+}
+
+// SDK 로딩 전에 진입 경로를 보관한다. 재방문 구분은 GA4 기존 사용자·세션을 사용한다.
+const entry = typeof window !== 'undefined' ? landingParams(window.location) : {};
+let previousPath;
 let instance = null; // Promise<{analytics, mod} | null>
 
 // 첫 화면 로딩 구간을 피해 SDK 다운로드·파싱을 유휴 시점으로 미룬다(이벤트는 promise 체인에 큐잉됨)
@@ -50,7 +83,9 @@ function load() {
       if (!(await mod.isSupported())) return null;
       const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
       // SPA: 자동 page_view 끄고 탭 전환을 수동 page_view 로 기록(중복 방지)
-      const analytics = mod.initializeAnalytics(app, { config: { send_page_view: false } });
+      const analytics = mod.initializeAnalytics(app, { config: {
+        send_page_view: false, page_location: entry.page_location, page_referrer: referrerOrigin(),
+      } });
       mod.setUserProperties(analytics, { app_surface: appSurface() });
       return { analytics, mod };
     })().catch((e) => {
@@ -64,7 +99,12 @@ function load() {
 
 /** 이벤트 기록(비동기, 실패 무시). 렌더링 경로를 막지 않는다. */
 export function track(name, params = {}) {
-  load().then((ctx) => { if (ctx) ctx.mod.logEvent(ctx.analytics, name, params); }).catch(() => {});
+  if (!analyticsEnabled()) return;
+  const location = previousPath === undefined ? entry : {
+    page_location: window.location.origin + window.location.pathname,
+  };
+  const event = { ...location, ...params };
+  load().then((ctx) => { if (ctx) ctx.mod.logEvent(ctx.analytics, name, event); }).catch(() => {});
 }
 
 /** 탭 전환 = 가상 page_view (GA4 '페이지 및 화면' 보고서에 탭별로 잡히도록) */
@@ -78,10 +118,11 @@ export function trackTab(tabId, tabLabel) {
 
 /** 라우트 변경 = page_view (경로 기준). 라우터 도입 후 trackTab을 대체한다. */
 export function trackPageView(pathname, title) {
-  track('page_view', {
-    page_title: title || pathname,
-    page_location: `${window.location.origin}${pathname || '/'}`,
-  });
+  if (!analyticsEnabled() || previousPath === pathname) return;
+  const location = previousPath === undefined && entry.page_location.split('?')[0] === window.location.origin + pathname
+    ? entry : { page_location: window.location.origin + (pathname || '/') };
+  previousPath = pathname;
+  track('page_view', { page_title: title || pathname, ...location });
 }
 
 /** 상세가 실제로 표시된 시점에 기록(클릭이 아니라 표시 기준) */
